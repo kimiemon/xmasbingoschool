@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>クリスマスビンゴ 司会者用スクラッチ抽選</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gold-1: #fff3b0;
+      --gold-2: #e09f3e;
+      --gold-3: #b07d24;
+      --red-dark: #42050f;
+      --red-main: #7d0c1e;
+      --green-dark: #072418;
+      --green-main: #10452e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Meiryo', sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 215, 115, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(19, 78, 53, 0.5) 0%, transparent 46%),
+        linear-gradient(155deg, var(--red-dark) 0%, var(--red-main) 36%, #4d0814 66%, var(--green-dark) 100%);
+      min-height: 100vh;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* 背景の舞う雪 */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.6);
+      animation: fall linear infinite;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.7; }
+      100% { transform: translateY(110vh) translateX(28px) rotate(360deg); opacity: 0; }
+    }
+
+    /* ゴールドタイトル */
+    .gold-title {
+      background: linear-gradient(180deg, #fff9d6 0%, #f7cb5e 50%, #c9861c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+    }
+
+    /* メインパネル */
+    .xmas-panel {
+      background:
+        radial-gradient(circle at top center, rgba(255, 240, 190, 0.1), transparent 60%),
+        linear-gradient(180deg, rgba(16, 62, 42, 0.94) 0%, rgba(9, 36, 25, 0.96) 100%);
+      border: 2.5px solid #e6b85c;
+      box-shadow:
+        0 0 0 3px rgba(125, 12, 30, 0.85),
+        0 18px 45px rgba(0, 0, 0, 0.6),
+        inset 0 0 24px rgba(0, 0, 0, 0.4);
+    }
+
+    /* 電球アニメーション */
+    .lights-wire {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      position: relative;
+      padding-top: 6px;
+    }
+    .lights-wire::before {
+      content: '';
+      position: absolute;
+      top: 9px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #d4a64a, #d4a64a, transparent);
+      opacity: 0.65;
+    }
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 45% 45%;
+      position: relative;
+      z-index: 1;
+      animation: twinkle 1.8s infinite ease-in-out;
+    }
+    .bulb:nth-child(4n+1) { background: #ff595e; box-shadow: 0 0 10px #ff595e; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffca3a; box-shadow: 0 0 10px #ffca3a; animation-delay: 0.45s; }
+    .bulb:nth-child(4n+3) { background: #8ac926; box-shadow: 0 0 10px #8ac926; animation-delay: 0.9s; }
+    .bulb:nth-child(4n+4) { background: #4cc9f0; box-shadow: 0 0 10px #4cc9f0; animation-delay: 1.35s; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.86); }
+    }
+
+    /* グリッドのカード（未発表：銀色スクラッチ風 / 発表済：オープン） */
+    .slot-card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .slot-card.unopened {
+      background: linear-gradient(135deg, #f3f5f8 0%, #c5ccd4 32%, #eef1f5 52%, #9ca5b0 100%);
+      border: 2.5px solid #e6b85c;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.75);
+      color: #2f3a47;
+      cursor: pointer;
+    }
+    .slot-card.unopened:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 18px rgba(255, 215, 90, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    }
+    .slot-card.unopened:active {
+      transform: scale(0.96);
+    }
+
+    .slot-card.opened {
+      background: linear-gradient(180deg, #fffdf7 0%, #ffeec9 100%);
+      border: 2.5px solid #ffd25e;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3), inset 0 0 12px rgba(255, 255, 255, 0.85);
+      color: #4a1c14;
+      cursor: pointer;
+    }
+    .slot-card.opened.latest {
+      border-color: #fff2a6;
+      box-shadow: 0 0 18px rgba(255, 215, 70, 0.95), inset 0 0 10px rgba(255, 255, 255, 0.9);
+    }
+
+    /* ボタンスタイル */
+    .btn-xmas {
+      border-radius: 9999px;
+      font-weight: 800;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .btn-xmas:active:not(:disabled) {
+      transform: translateY(1px) scale(0.97);
+    }
+    .btn-xmas:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe794 0%, #dfa12d 100%);
+      color: #4a1c00;
+      border: 1.5px solid #fff6c9;
+    }
+    .btn-red {
+      background: linear-gradient(180deg, #d62843 0%, #870c1e 100%);
+      color: #fff;
+      border: 1.5px solid #ff99a8;
+    }
+    .btn-green {
+      background: linear-gradient(180deg, #218257 0%, #0f452d 100%);
+      color: #fff;
+      border: 1.5px solid #7ce3b3;
+    }
+    .btn-dark {
+      background: rgba(20, 28, 24, 0.85);
+      color: #ffe8ad;
+      border: 1.5px solid rgba(230, 184, 92, 0.7);
+    }
+
+    /* 司会者用スクラッチステージモーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 4, 8, 0.84);
+      backdrop-filter: blur(6px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal-backdrop.hidden {
+      display: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* スクラッチカード本体（ドーンと大きく表示） */
+    .stage-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 4 / 3;
+      border-radius: 24px;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 20%, #ffffff 0%, #fff4d8 55%, #f7d996 100%);
+      border: 5px solid #f0c259;
+      box-shadow:
+        0 0 0 4px #7d0c1e,
+        0 0 40px rgba(255, 215, 90, 0.45),
+        0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .stage-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      cursor: crosshair;
+      touch-action: none; /* スクラッチ中に画面スクロールさせない */
+      transition: opacity 0.35s ease;
+    }
+    .stage-canvas.cleared {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* オープン時の光沢＆弾むアニメ */
+    .stage-reveal-pop {
+      animation: stagePop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes stagePop {
+      0% { transform: scale(0.92); }
+      45% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* コンフェッティ */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* 履歴バーの横スクロールバー非表示（スマホで見やすく） */
+    .history-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+    .history-scroll::-webkit-scrollbar-thumb {
+      background: rgba(230, 184, 92, 0.6);
+      border-radius: 9999px;
+    }
+    .history-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="pb-8">
+
+  <!-- 背景の舞う雪 -->
+  <div class="snow-container" id="snow-container"></div>
+
+  <!-- 紙吹雪（コンフェッティ）Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- メインコンテナ -->
+  <div class="relative z-10 w-full max-w-4xl mx-auto px-3 pt-3 sm:px-5 sm:pt-5">
+
+    <!-- ヘッダーバー -->
+    <header class="xmas-panel rounded-3xl px-4 pt-2 pb-4 sm:px-6 mb-4">
+      <div class="lights-wire mb-2" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-center sm:text-left">
+          <div class="inline-flex items-center gap-1.5 bg-[#7d0c1e] border border-[#e6b85c]/70 rounded-full px-3 py-0.5 text-[11px] font-bold text-[#ffe699] mb-1">
+            <span>🎤</span><span>司会者用スクラッチ抽選アプリ</span>
+          </div>
+          <h1 class="gold-title text-2xl sm:text-3xl font-black leading-tight tracking-wide">
+            クリスマス ビンゴ大会
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-[#fff0cf] mt-0.5">
+            マスを選ぶかランダムで選んで、銀色スクラッチを削って発表しよう！
+          </p>
+        </div>
+
+        <!-- 右上ツールボタン（音ON/OFF・設定・リセット） -->
+        <div class="flex items-center justify-center sm:justify-end gap-2">
+          <button id="btn-sound" type="button" class="btn-xmas btn-green px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">音 ON</span>
+          </button>
+          <button id="btn-settings" type="button" class="btn-xmas btn-dark px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+            <span>⚙️</span>
+            <span>用語編集</span>
+          </button>
+          <button id="btn-reset" type="button" class="btn-xmas btn-red px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+            <span>🔄</span>
+            <span>リセット</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- アクションバー（ランダム抽選＋進捗） -->
+      <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#3f0610]/85 border border-[#e6b85c]/70 rounded-2xl p-3">
+        <button id="btn-random" type="button" class="btn-xmas btn-gold w-full sm:w-auto px-6 py-3 text-base sm:text-lg flex items-center justify-center gap-2 shadow-lg">
+          <span class="text-xl">🎲</span>
+          <span>ランダムで1つ選ぶ！</span>
+        </button>
+        <div class="flex items-center gap-4 text-sm sm:text-base font-extrabold text-[#ffe9b3]">
+          <div>残り：<span id="remaining-count" class="text-white text-lg sm:text-xl font-black">25</span></div>
+          <div class="h-5 w-[1.5px] bg-[#e6b85c]/50"></div>
+          <div>発表済：<span id="opened-count" class="text-[#ffd859] text-lg sm:text-xl font-black">0</span> / <span id="total-count">25</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 発表済み履歴バー（ログ） -->
+    <section class="xmas-panel rounded-2xl px-4 py-3 mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs sm:text-sm font-extrabold text-[#ffe699] flex items-center gap-1.5">
+          <span>📜</span><span>発表済み履歴（出た順番）</span>
+        </h2>
+        <span class="text-[11px] font-bold text-[#f7dca1]/80">聞き逃し確認用</span>
+      </div>
+      <div id="history-bar" class="history-scroll flex items-center gap-2 overflow-x-auto pb-1 min-h-[46px]">
+        <span class="text-xs sm:text-sm text-[#e9d8b4]/70 font-bold">まだ発表されていません。下のマスか「ランダムで1つ選ぶ」を押してください。</span>
+      </div>
+    </section>
+
+    <!-- 用語リスト＆選択グリッド -->
+    <section class="xmas-panel rounded-3xl p-3 sm:p-5">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-sm sm:text-base font-extrabold text-[#ffe699] flex items-center gap-1.5">
+          <span>🎄</span><span>抽選マス一覧</span>
+        </h2>
+        <span class="text-[11px] sm:text-xs font-bold text-[#fff0cf]/85">タップすると大きくスクラッチが開きます</span>
+      </div>
+      <div id="slot-grid" class="grid grid-cols-5 gap-2 sm:gap-3">
+        <!-- JSでマス目を生成 -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ① 司会者用メインスクラッチステージ（モーダル） -->
+  <div id="stage-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stage-title">
+    <div class="w-full max-w-[490px] xmas-panel rounded-3xl p-4 sm:p-6 flex flex-col items-center relative">
+      <!-- 閉じるボタン -->
+      <button id="btn-stage-close" type="button" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#4a0712] border border-[#e6b85c]/80 text-[#ffe699] font-black text-lg flex items-center justify-center hover:bg-[#6e0b1b]">
+        ✕
+      </button>
+
+      <div id="stage-badge" class="inline-flex items-center gap-1.5 bg-[#7d0c1e] border border-[#e6b85c] rounded-full px-4 py-1 text-xs sm:text-sm font-black text-[#ffe699] mb-2">
+        NO.1 のスクラッチ
+      </div>
+      <h3 id="stage-title" class="text-base sm:text-lg font-extrabold text-white mb-3 text-center">
+        指やマウスで銀色の部分を擦って削ろう！
+      </h3>
+
+      <!-- ドーンと大きいスクラッチカード -->
+      <div id="stage-card" class="stage-card">
+        <!-- 下層：正解のクリスマス用語 -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+          <div id="stage-emoji" class="text-6xl sm:text-7xl leading-none mb-2 drop-shadow">🎅</div>
+          <div id="stage-word" class="text-2xl sm:text-4xl font-black text-[#6b1111] leading-tight">サンタクロース</div>
+          <div id="stage-comment" class="mt-2 px-3 py-1 rounded-full bg-[#7d0c1e]/10 text-xs sm:text-sm font-bold text-[#5c2a00]">
+            みんなのところにプレゼントを運ぶよ！
+          </div>
+        </div>
+        <!-- 上層：銀色スクラッチCanvas -->
+        <canvas id="stage-canvas" class="stage-canvas"></canvas>
+      </div>
+
+      <!-- 削り具合バー -->
+      <div class="w-full max-w-[440px] mt-3">
+        <div class="flex justify-between text-[11px] font-bold text-[#ffe6a3] mb-1">
+          <span>削り具合（50%以上で自動オープン）</span>
+          <span id="stage-percent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-black/40 rounded-full overflow-hidden border border-[#e6b85c]/40">
+          <div id="stage-progress-bar" class="h-full bg-gradient-to-r from-[#f7cb5e] to-[#fff3b0] transition-all duration-100" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- ステージ操作ボタン -->
+      <div class="mt-4 w-full max-w-[440px] flex items-center gap-2.5">
+        <button id="btn-stage-reveal" type="button" class="btn-xmas btn-gold flex-1 py-3 px-4 text-sm sm:text-base flex items-center justify-center gap-1.5">
+          <span>✨</span><span>すぐに全部削る</span>
+        </button>
+        <button id="btn-stage-next" type="button" class="btn-xmas btn-green flex-1 py-3 px-4 text-sm sm:text-base flex items-center justify-center gap-1.5">
+          <span>👌</span><span>一覧に戻る</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 用語カスタマイズ設定モーダル -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg xmas-panel rounded-3xl p-5 flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-black text-[#ffe699] flex items-center gap-2">
+          <span>⚙️</span><span>大会で使う用語の編集</span>
+        </h3>
+        <button id="btn-settings-close" type="button" class="w-8 h-8 rounded-full bg-[#4a0712] border border-[#e6b85c]/80 text-[#ffe699] font-black flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs font-bold text-[#fff0cf] mb-3 leading-relaxed">
+        1行に1つずつ用語を入力してください。<br />
+        「用語|絵文字|一言コメント」の形式でも指定できます（例：<code class="bg-black/30 px-1 rounded">ケーキ|🎂|みんな大好き甘いケーキ！</code>）。保存するとボードが新しくリセットされます。
+      </p>
+      <textarea id="terms-textarea" class="w-full flex-1 min-h-[220px] rounded-2xl p-3 bg-[#fffdf8] text-[#3a1610] text-sm font-bold leading-relaxed border-2 border-[#e6b85c] focus:outline-none select-text" style="user-select: text; -webkit-user-select: text;"></textarea>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <button id="btn-restore-defaults" type="button" class="btn-xmas btn-dark px-4 py-2 text-xs font-bold">
+          デフォルト25個に戻す
+        </button>
+        <div class="flex gap-2">
+          <button id="btn-settings-cancel" type="button" class="btn-xmas btn-red px-4 py-2 text-sm">キャンセル</button>
+          <button id="btn-settings-save" type="button" class="btn-xmas btn-gold px-5 py-2 text-sm">保存して反映</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ リセット確認モーダル（alert/confirm代替） -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm xmas-panel rounded-3xl p-5 text-center">
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="text-lg font-black text-[#ffe699] mb-2">最初からやり直しますか？</h3>
+      <p class="text-xs sm:text-sm font-bold text-[#fff0cf] mb-5">
+        これまでの発表履歴と削ったマスがすべてリセットされ、並び順が新しくシャッフルされます。
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="btn-confirm-cancel" type="button" class="btn-xmas btn-dark px-5 py-2.5 text-sm">キャンセル</button>
+        <button id="btn-confirm-ok" type="button" class="btn-xmas btn-red px-5 py-2.5 text-sm">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * デフォルトのクリスマス関連用語（王道25種）
+     */
+    const DEFAULT_ITEMS = [
+      { word: 'サンタクロース', emoji: '🎅', comment: 'みんなのところにプレゼントを運ぶよ！' },
+      { word: 'トナカイ', emoji: '🦌', comment: '赤いお鼻がチャームポイント！' },
+      { word: 'クリスマスツリー', emoji: '🎄', comment: 'キラキラ飾り付けてパーティー気分！' },
+      { word: 'プレゼント', emoji: '🎁', comment: '何が入っているかワクワクするね！' },
+      { word: '雪だるま', emoji: '☃️', comment: '寒い冬の人気者！溶けないでね！' },
+      { word: 'クリスマスリース', emoji: '🎀', comment: '玄関に飾って幸運を呼び込もう！' },
+      { word: 'ローストチキン', emoji: '🍗', comment: 'こんがりジューシーな定番ごちそう！' },
+      { word: 'ジンジャーブレッド', emoji: '🍪', comment: 'スパイシーで可愛い人型クッキー！' },
+      { word: 'クリスマスケーキ', emoji: '🎂', comment: 'イチゴたっぷりの甘いしあわせ！' },
+      { word: 'ベル', emoji: '🔔', comment: 'リンリンと鳴る祝福の音色！' },
+      { word: '靴下', emoji: '🧦', comment: '枕元に吊るして朝が待ちきれない！' },
+      { word: 'イルミネーション', emoji: '✨', comment: '夜の街が宝石みたいに輝く季節！' },
+      { word: 'キャンドル', emoji: '🕯️', comment: 'あたたかい灯りに心がほっこり！' },
+      { word: '星の飾り', emoji: '🌟', comment: 'ツリーのてっぺんで一番輝くスター！' },
+      { word: '雪の結晶', emoji: '❄️', comment: 'ひとつひとつ違う冬の芸術品！' },
+      { word: 'そり', emoji: '🛷', comment: '空を飛んで世界中の子どもたちの元へ！' },
+      { word: '煙突', emoji: '🏠', comment: 'サンタさんの特別な出入り口！' },
+      { word: 'オーナメント', emoji: '🔮', comment: '色とりどりの丸い飾りボール！' },
+      { word: 'クリスマスソング', emoji: '🎵', comment: '口ずさむだけで気分が上がるね！' },
+      { word: 'サンタの帽子', emoji: '🤶', comment: 'かぶるだけで一気にサンタ気分！' },
+      { word: 'ポインセチア', emoji: '🌺', comment: '赤い葉が華やかなクリスマスのお花！' },
+      { word: 'シャンパン', emoji: '🥂', comment: 'メリークリスマス！乾杯しよう！' },
+      { word: 'ヒイラギ', emoji: '🌿', comment: 'ギザギザの葉と赤い実が目印！' },
+      { word: 'もみの木', emoji: '🌲', comment: '冬でも緑が美しいツリーの主役！' },
+      { word: 'マフラー', emoji: '🧣', comment: '首元あったか、冬の定番アイテム！' }
+    ];
+
+    // 状態管理
+    let masterItems = DEFAULT_ITEMS.map(item => ({ ...item }));
+    let boardSlots = []; // { slotNo, word, emoji, comment, opened }
+    let historyList = []; // { slotNo, word, emoji }
+    let activeSlotIndex = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let lastScratchSoundTime = 0;
+
+    // DOM参照
+    const slotGridEl = document.getElementById('slot-grid');
+    const historyBarEl = document.getElementById('history-bar');
+    const remainingCountEl = document.getElementById('remaining-count');
+    const openedCountEl = document.getElementById('opened-count');
+    const totalCountEl = document.getElementById('total-count');
+
+    const btnRandom = document.getElementById('btn-random');
+    const btnSound = document.getElementById('btn-sound');
+    const soundIconEl = document.getElementById('sound-icon');
+    const soundLabelEl = document.getElementById('sound-label');
+    const btnSettings = document.getElementById('btn-settings');
+    const btnReset = document.getElementById('btn-reset');
+
+    // スクラッチステージモーダル
+    const stageModal = document.getElementById('stage-modal');
+    const stageCard = document.getElementById('stage-card');
+    const stageBadge = document.getElementById('stage-badge');
+    const stageTitle = document.getElementById('stage-title');
+    const stageEmoji = document.getElementById('stage-emoji');
+    const stageWord = document.getElementById('stage-word');
+    const stageComment = document.getElementById('stage-comment');
+    const stageCanvas = document.getElementById('stage-canvas');
+    const stagePercent = document.getElementById('stage-percent');
+    const stageProgressBar = document.getElementById('stage-progress-bar');
+    const btnStageClose = document.getElementById('btn-stage-close');
+    const btnStageReveal = document.getElementById('btn-stage-reveal');
+    const btnStageNext = document.getElementById('btn-stage-next');
+
+    // 設定・確認モーダル
+    const settingsModal = document.getElementById('settings-modal');
+    const termsTextarea = document.getElementById('terms-textarea');
+    const btnSettingsClose = document.getElementById('btn-settings-close');
+    const btnSettingsCancel = document.getElementById('btn-settings-cancel');
+    const btnSettingsSave = document.getElementById('btn-settings-save');
+    const btnRestoreDefaults = document.getElementById('btn-restore-defaults');
+
+    const confirmModal = document.getElementById('confirm-modal');
+    const btnConfirmCancel = document.getElementById('btn-confirm-cancel');
+    const btnConfirmOk = document.getElementById('btn-confirm-ok');
+
+    /**
+     * Web Audio API 初期化
+     */
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    /**
+     * シャリシャリというスクラッチ音
+     */
+    function playScratchSound() {
+      if (!soundEnabled) return;
+      const now = performance.now();
+      if (now - lastScratchSoundTime < 55) return;
+      lastScratchSoundTime = now;
+
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const duration = 0.055;
+        const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 3000 + Math.random() * 1400;
+        filter.Q.value = 1.5;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    /**
+     * オープン時のキラキラ・ファンファーレ音
+     */
+    function playRevealFanfare() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = [
+          { f: 523.25, t: 0.00, d: 0.14 }, // C5
+          { f: 659.25, t: 0.10, d: 0.14 }, // E5
+          { f: 783.99, t: 0.20, d: 0.16 }, // G5
+          { f: 1046.50, t: 0.30, d: 0.50 } // C6
+        ];
+        notes.forEach(n => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.linearRampToValueAtTime(0.14, now + n.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    /**
+     * クリック時の軽いチャイム音
+     */
+    function playClickTone() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } catch (e) {}
+    }
+
+    /**
+     * Fisher-Yates シャッフル
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * ボード初期化
+     */
+    function initBoard() {
+      const shuffled = shuffleArray(masterItems);
+      boardSlots = shuffled.map((item, idx) => ({
+        slotNo: idx + 1,
+        word: item.word,
+        emoji: item.emoji || '🎄',
+        comment: item.comment || 'メリークリスマス！みんなのマスにあるかな？',
+        opened: false
+      }));
+      historyList = [];
+      renderGrid();
+      renderHistory();
+      updateStats();
+    }
+
+    /**
+     * 抽選グリッドを描画
+     */
+    function renderGrid() {
+      slotGridEl.innerHTML = '';
+      const latestSlotNo = historyList.length > 0 ? historyList[historyList.length - 1].slotNo : null;
+
+      boardSlots.forEach((slot, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        if (slot.opened) {
+          btn.className = 'slot-card opened' + (slot.slotNo === latestSlotNo ? ' latest' : '');
+          btn.innerHTML = `
+            <span class="absolute top-1 left-1.5 text-[10px] font-black text-[#8c5e12]/80">#${slot.slotNo}</span>
+            <div class="text-2xl sm:text-4xl leading-none mt-1">${slot.emoji}</div>
+            <div class="text-[10px] sm:text-xs font-black leading-tight mt-1 break-keep">${slot.word}</div>
+          `;
+        } else {
+          btn.className = 'slot-card unopened';
+          btn.innerHTML = `
+            <span class="absolute top-1.5 left-2 text-[10px] sm:text-xs font-black text-[#495565]">#${slot.slotNo}</span>
+            <div class="text-3xl sm:text-4xl font-black text-[#3a4756] leading-none drop-shadow-sm">?</div>
+            <div class="text-[9px] sm:text-[11px] font-extrabold text-[#4b5868] mt-1">タップで削る</div>
+          `;
+        }
+
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          playClickTone();
+          openStage(idx);
+        });
+
+        slotGridEl.appendChild(btn);
+      });
+    }
+
+    /**
+     * 発表済み履歴バーを描画
+     */
+    function renderHistory() {
+      if (historyList.length === 0) {
+        historyBarEl.innerHTML = '<span class="text-xs sm:text-sm text-[#e9d8b4]/70 font-bold">まだ発表されていません。下のマスか「ランダムで1つ選ぶ」を押してください。</span>';
+        return;
+      }
+
+      historyBarEl.innerHTML = '';
+      historyList.forEach((entry, i) => {
+        const chip = document.createElement('div');
+        const isLatest = i === historyList.length - 1;
+        chip.className =
+          'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border ' +
+          (isLatest
+            ? 'bg-gradient-to-r from-[#ffe794] to-[#f2b83e] text-[#4a1c00] border-white shadow'
+            : 'bg-[#fffdf6]/95 text-[#4a1c14] border-[#e6b85c]');
+        chip.innerHTML = `
+          <span class="text-[10px] opacity-75">${i + 1}.</span>
+          <span>${entry.emoji}</span>
+          <span>${entry.word}</span>
+        `;
+        historyBarEl.appendChild(chip);
+      });
+
+      // 最新が見えるように右端へスクロール
+      historyBarEl.scrollLeft = historyBarEl.scrollWidth;
+    }
+
+    /**
+     * 残り・発表済み数の更新
+     */
+    function updateStats() {
+      const total = boardSlots.length;
+      const opened = boardSlots.filter(s => s.opened).length;
+      const remaining = total - opened;
+
+      totalCountEl.textContent = total;
+      openedCountEl.textContent = opened;
+      remainingCountEl.textContent = remaining;
+      btnRandom.disabled = remaining === 0;
+    }
+
+    /**
+     * ステージ用銀色スクラッチCanvasを描画
+     */
+    function drawStageFoil(slotNo) {
+      const w = 440;
+      const h = 330;
+      stageCanvas.width = w;
+      stageCanvas.height = h;
+      const ctx = stageCanvas.getContext('2d');
+
+      // メタリックな銀色グラデーション
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#cfd5dc');
+      grad.addColorStop(0.25, '#f4f6f9');
+      grad.addColorStop(0.5, '#adb6c0');
+      grad.addColorStop(0.75, '#e8ecf0');
+      grad.addColorStop(1, '#8c96a2');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // ヘアライン質感
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1.5;
+      for (let y = 0; y < h; y += 8) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y + (Math.random() * 6 - 3));
+        ctx.stroke();
+      }
+
+      // 装飾の雪の結晶
+      ctx.fillStyle = 'rgba(65, 78, 92, 0.2)';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('❄', 46, 52);
+      ctx.fillText('❄', w - 46, 52);
+      ctx.fillText('❄', 46, h - 52);
+      ctx.fillText('❄', w - 46, h - 52);
+
+      // 中央の文字
+      ctx.fillStyle = 'rgba(45, 55, 68, 0.72)';
+      ctx.font = '900 40px "M PLUS Rounded 1c", sans-serif';
+      ctx.fillText(`NO.${slotNo}`, w / 2, h / 2 - 22);
+      ctx.font = '800 24px "M PLUS Rounded 1c", sans-serif';
+      ctx.fillText('ここを擦って削ってね！', w / 2, h / 2 + 28);
+
+      // 内枠
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(10, 10, w - 20, h - 20);
+    }
+
+    /**
+     * スクラッチ割合を計算
+     */
+    function calcStageScratchedRatio() {
+      const ctx = stageCanvas.getContext('2d');
+      const { width, height } = stageCanvas;
+      const data = ctx.getImageData(0, 0, width, height).data;
+      let clear = 0;
+      let total = 0;
+      for (let i = 3; i < data.length; i += 32) {
+        total++;
+        if (data[i] < 128) clear++;
+      }
+      return total === 0 ? 0 : clear / total;
+    }
+
+    /**
+     * ステージモーダルを開く
+     */
+    function openStage(slotIndex) {
+      activeSlotIndex = slotIndex;
+      const slot = boardSlots[slotIndex];
+
+      stageBadge.textContent = `NO.${slot.slotNo} のスクラッチ`;
+      stageEmoji.textContent = slot.emoji;
+      stageWord.textContent = slot.word;
+      stageComment.textContent = slot.comment;
+      stageCard.classList.remove('stage-reveal-pop');
+
+      if (slot.opened) {
+        stageCanvas.classList.add('cleared');
+        stageTitle.textContent = '🎉 発表済みのマスです 🎉';
+        stagePercent.textContent = '100%';
+        stageProgressBar.style.width = '100%';
+        btnStageReveal.disabled = true;
+      } else {
+        stageCanvas.classList.remove('cleared');
+        stageTitle.textContent = '指やマウスで銀色の部分を擦って削ろう！';
+        stagePercent.textContent = '0%';
+        stageProgressBar.style.width = '0%';
+        btnStageReveal.disabled = false;
+        drawStageFoil(slot.slotNo);
+      }
+
+      stageModal.classList.remove('hidden');
+    }
+
+    /**
+     * ステージ上のマスを完全にオープンする
+     */
+    function revealActiveSlot() {
+      if (activeSlotIndex === null) return;
+      const slot = boardSlots[activeSlotIndex];
+      if (slot.opened) return;
+
+      slot.opened = true;
+      stageCanvas.classList.add('cleared');
+      stageCard.classList.add('stage-reveal-pop');
+      stageTitle.textContent = '🎉 出た！みんなでチェック！ 🎉';
+      stagePercent.textContent = '100%';
+      stageProgressBar.style.width = '100%';
+      btnStageReveal.disabled = true;
+
+      historyList.push({ slotNo: slot.slotNo, word: slot.word, emoji: slot.emoji });
+      renderGrid();
+      renderHistory();
+      updateStats();
+
+      playRevealFanfare();
+      launchConfetti();
+    }
+
+    /**
+     * ステージスクラッチのマウス・タッチ操作設定
+     */
+    let isScratching = false;
+    let lastPos = null;
+
+    function getStagePos(e) {
+      const rect = stageCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (stageCanvas.width / rect.width),
+        y: (clientY - rect.top) * (stageCanvas.height / rect.height)
+      };
+    }
+
+    function scratchStageAt(pos) {
+      if (activeSlotIndex === null || boardSlots[activeSlotIndex].opened) return;
+      const ctx = stageCanvas.getContext('2d');
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 56;
+
+      ctx.beginPath();
+      if (lastPos) {
+        ctx.moveTo(lastPos.x, lastPos.y);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      } else {
+        ctx.arc(pos.x, pos.y, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      lastPos = pos;
+      playScratchSound();
+
+      const ratio = calcStageScratchedRatio();
+      const pct = Math.min(100, Math.round(ratio * 100));
+      stagePercent.textContent = pct + '%';
+      stageProgressBar.style.width = pct + '%';
+
+      if (ratio >= 0.5) {
+        revealActiveSlot();
+      }
+    }
+
+    stageCanvas.addEventListener('mousedown', (e) => {
+      if (activeSlotIndex === null || boardSlots[activeSlotIndex].opened) return;
+      ensureAudio();
+      isScratching = true;
+      lastPos = null;
+      scratchStageAt(getStagePos(e));
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isScratching) return;
+      scratchStageAt(getStagePos(e));
+    });
+    window.addEventListener('mouseup', () => {
+      isScratching = false;
+      lastPos = null;
+    });
+
+    stageCanvas.addEventListener('touchstart', (e) => {
+      if (activeSlotIndex === null || boardSlots[activeSlotIndex].opened) return;
+      e.preventDefault();
+      ensureAudio();
+      isScratching = true;
+      lastPos = null;
+      scratchStageAt(getStagePos(e));
+    }, { passive: false });
+    stageCanvas.addEventListener('touchmove', (e) => {
+      if (!isScratching) return;
+      e.preventDefault();
+      scratchStageAt(getStagePos(e));
+    }, { passive: false });
+    stageCanvas.addEventListener('touchend', () => {
+      isScratching = false;
+      lastPos = null;
+    });
+
+    /**
+     * ランダムで未発表マスを1つ選んで開く
+     */
+    btnRandom.addEventListener('click', () => {
+      ensureAudio();
+      const unopenedIndices = boardSlots
+        .map((s, idx) => (!s.opened ? idx : -1))
+        .filter(idx => idx !== -1);
+      if (unopenedIndices.length === 0) return;
+
+      const pick = unopenedIndices[Math.floor(Math.random() * unopenedIndices.length)];
+      playClickTone();
+      openStage(pick);
+    });
+
+    // ステージモーダル閉じる
+    function closeStage() {
+      stageModal.classList.add('hidden');
+      isScratching = false;
+      lastPos = null;
+      activeSlotIndex = null;
+    }
+    btnStageClose.addEventListener('click', closeStage);
+    btnStageNext.addEventListener('click', closeStage);
+    btnStageReveal.addEventListener('click', () => {
+      ensureAudio();
+      revealActiveSlot();
+    });
+
+    // 効果音ON/OFF
+    btnSound.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        soundIconEl.textContent = '🔊';
+        soundLabelEl.textContent = '音 ON';
+        ensureAudio();
+        playClickTone();
+      } else {
+        soundIconEl.textContent = '🔇';
+        soundLabelEl.textContent = '音 OFF';
+      }
+    });
+
+    // 用語編集モーダル
+    function openSettings() {
+      termsTextarea.value = masterItems
+        .map(item => `${item.word}|${item.emoji}|${item.comment}`)
+        .join('\n');
+      settingsModal.classList.remove('hidden');
+    }
+    function closeSettings() {
+      settingsModal.classList.add('hidden');
+    }
+    btnSettings.addEventListener('click', openSettings);
+    btnSettingsClose.addEventListener('click', closeSettings);
+    btnSettingsCancel.addEventListener('click', closeSettings);
+
+    btnRestoreDefaults.addEventListener('click', () => {
+      termsTextarea.value = DEFAULT_ITEMS
+        .map(item => `${item.word}|${item.emoji}|${item.comment}`)
+        .join('\n');
+    });
+
+    btnSettingsSave.addEventListener('click', () => {
+      const lines = termsTextarea.value
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+
+      if (lines.length === 0) return;
+
+      masterItems = lines.map(line => {
+        const parts = line.split('|').map(p => p.trim());
+        return {
+          word: parts[0],
+          emoji: parts[1] || '🎄',
+          comment: parts[2] || 'メリークリスマス！みんなのマスにあるかな？'
+        };
+      });
+
+      initBoard();
+      closeSettings();
+      playClickTone();
+    });
+
+    // リセット確認モーダル
+    btnReset.addEventListener('click', () => {
+      confirmModal.classList.remove('hidden');
+    });
+    btnConfirmCancel.addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+    });
+    btnConfirmOk.addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      initBoard();
+      playClickTone();
+    });
+
+    /**
+     * 背景の雪生成
+     */
+    function createSnowflakes() {
+      const container = document.getElementById('snow-container');
+      const glyphs = ['❄', '❅', '•'];
+      for (let i = 0; i < 24; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = glyphs[i % glyphs.length];
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.fontSize = (Math.random() * 12 + 8) + 'px';
+        flake.style.animationDuration = (Math.random() * 8 + 7) + 's';
+        flake.style.animationDelay = (Math.random() * 8) + 's';
+        container.appendChild(flake);
+      }
+    }
+
+    /**
+     * コンフェッティ（紙吹雪）
+     */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#ffd700', '#ff4d6d', '#2ec4b6', '#ffffff', '#ff9f1c', '#52b788'];
+      for (let i = 0; i < 100; i++) {
+        confettiPieces.push({
+          x: window.innerWidth * Math.random(),
+          y: -20 - Math.random() * 120,
+          w: 7 + Math.random() * 6,
+          h: 10 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          life: 160 + Math.random() * 80
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
+
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        p.life--;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    // 初期化実行
+    createSnowflakes();
+    initBoard();
+  </script>
+</body>
+</html>
